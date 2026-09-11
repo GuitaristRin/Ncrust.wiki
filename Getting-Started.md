@@ -10,7 +10,7 @@
 | Kotlin | 1.9.24 |
 | Compose BOM | 2024.12.01（编译器扩展 1.5.14） |
 | Android Gradle Plugin | 8.5.0 |
-| Gradle | wrapper 8.x |
+| Gradle | wrapper 9.3.1 |
 
 ## 关键前置：Kanesumi 组合构建
 

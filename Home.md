@@ -2,7 +2,7 @@
 
 > **Ncrust** 是一个基于 Jetpack Compose 与 **Kanesumi Design** 的网易云音乐（NetEase Cloud Music）第三方 Android 客户端。
 >
-> 本 Wiki 与 `master` 分支源码同步，当前对应 **v1.3.0**（`versionCode = 5`）。
+> 本 Wiki 与 `master` 分支源码同步，当前对应 **v1.3.1**（`versionCode = 6`）。
 
 ## 快速导航
 
@@ -48,5 +48,5 @@ Ncrust/
 ```
 
 - 版本：`app/build.gradle.kts` 的 `versionName` / `versionCode`。
-- 最新发布：**v1.3.0**（2026-09-10）。
+- 最新发布：**v1.3.1**（2026-09-11）。
 - 许可：MIT（Kanesumi 库为 Apache-2.0）。

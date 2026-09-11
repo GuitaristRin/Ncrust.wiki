@@ -26,7 +26,7 @@
 唯一来源：`app/build.gradle.kts` 的 `defaultConfig.versionName` / `versionCode`。
 
 - `AboutScreen.kt` 读取 `BuildConfig.VERSION_NAME` —— **禁止硬编码版本常量**。这需要 `buildFeatures.buildConfig = true`。
-- 当前：`versionName = "1.3.0"`，`versionCode = 5`。最新发布：`v1.3.0`（2026-09-10）。
+- 当前：`versionName = "1.3.1"`，`versionCode = 6`。最新发布：`v1.3.1`（2026-09-11）。
 
 ## 发布流程
 
