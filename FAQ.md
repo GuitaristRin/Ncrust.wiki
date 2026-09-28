@@ -41,6 +41,20 @@ projects/
 **底部列表最后一项被迷你条遮住**
 所有可滚动内容应使用 `BottomOverlayInsetDp`（窄屏 144dp / 宽屏 64dp）作为 `contentPadding`。
 
+## Windows 安装
+
+**装 `.msix` 提示不受信任 / 证书无效**
+首次安装需先信任随附的自签证书 `Ncrust.cer`：右键 → 安装证书 → 本地计算机 → 受信任的根证书颁发机构（或「受信任人」），再装包。
+
+**装了 `.msix` 后一直没有更新**
+直接装 `.msix` 的包没有更新源，永远不会自动更新。改用 Release 里的 **`Ncrust.appinstaller`** 安装，系统 App Installer 会按它自动拉新版本（应用内也会做版本检查并提示）。
+
+**登录窗口空白 / 打不开**
+Windows 端登录依赖 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，确认已安装。
+
+**升级时报 `0x80073CFB`**
+同版本号但内容不同的包冲突，卸载重装可绕过（会清掉 LocalSettings：登录态、音量、均衡器设置）。正常发布不会遇到。
+
 ## 已知问题
 
 | 问题 | 状态 |
@@ -56,4 +70,4 @@ projects/
 
 - App 直接与网易云通信，无中间服务器。
 - 局域网扫码授权使用明文 UDP/TCP（`usesCleartextTraffic="true"`），因此仅在可信局域网使用。
-- Cookie 存于应用私有 SharedPreferences，不加密。
+- Android 端 Cookie 存于应用私有 SharedPreferences，不加密；Windows 端 Cookie 存 `PasswordVault`。

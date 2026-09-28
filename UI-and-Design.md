@@ -1,5 +1,7 @@
 # 界面与设计
 
+> 本页描述 **Android** 端界面；Windows 端的界面与交互（NavigationView 外壳、Groove 传输栏、Composition 播放器层）见 [Windows 客户端](Windows)。
+
 ## Kanesumi Design
 
 - 直角切割、无曲线、无圆角、信息优先。

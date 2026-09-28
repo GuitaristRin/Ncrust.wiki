@@ -62,19 +62,19 @@ standard -> standard
 
 ## 无缝播放（gapless）
 
-分三层协作：
+v1.3.2 起，一首歌是**一个原子块**：ExoPlayer 的 `MediaItem` 自带完整身份（`mediaId = songId`，携带标题 / 歌手 / 封面 / 音质），不再有游离在 item 之外的 pending 元数据槽。
 
 1. **触发** — `PlayerViewModel` 在当前曲进入最后 60 秒时置 `needsPreload = true`；`MainScreen` 按播放模式选出下一首并调用 `preloadNextSong(...)`。
-2. **取 URL 并入队** — `preloadNextSong` 取 URL（带 TTL 缓存）后发送 `action="preload_next"` intent。
-3. **ExoPlayer 衔接** — `preload_next` 调 `player.addMediaItem(...)`；自动切换时 `onMediaItemTransition`（`REASON_AUTO`）应用预置元数据、`removeMediaItem(0)` 并回调 `onSongTransitioned`。
+2. **取 URL 并入队** — `preloadNextSong` 取 URL（带 TTL 缓存）后发送 `action="preload_next"` intent；Service 侧 `hasUpcomingMediaId(songId)` 拦截重复项（四个预载入口 + 缓存命中仍入队会产生重复，一旦多一项元数据就永久错位）。
+3. **ExoPlayer 衔接** — `preload_next` 以完整元数据构造 `MediaItem` 后 `addMediaItem(...)`；自动切换时 `onMediaItemTransition`（`REASON_AUTO`）**直接以真实切换到的 item 刷新状态并回传 NowPlaying**（含实际音质档），并 `removeMediaItem(0)`、回调 `onSongTransitioned`。UI 与音源因此不会脱节。
 
-`LINE` 模式队尾不预载；`CYCLE` 回绕到索引 0；`INFINITY` 在队尾提前调用 `launchInfinity()`。
+`LINE` 模式队尾不预载；`CYCLE` 回绕到索引 0；`INFINITY` 在队尾提前调用 `launchInfinity()`。预载的下一首封面位图按 `songId` 提前加载，切换瞬间精确取用，不出现「新歌标题 + 上一首封面」的过渡窗口。
 
 ## 播放队列与模式
 
 所有队列操作在 `MainScreen`（不在 `PlayerViewModel`）：`replaceQueueAndPlay`、`playSongItem`、`insertNext`、`appendToQueue`、`insertAllNext`、`appendAllToQueue`、`removeFromQueue`、`moveInQueue`、`playFromQueue`、`playNext`、`playPrevious`、`generateShuffledIndices`、`launchInfinity`、`startFm`。
 
-> **关键不变量**：`playbackQueue[currentQueueIndex]` 必须始终等于当前播放的歌曲。去重时先记录当前歌 id，过滤后重新定位索引 —— 朴素的 `.filter` 可能删掉更早的重复项，导致索引错位。每次变更都调用 `PlaybackStateManager.saveQueue(...)`；SHUFFLE 模式下的任何变更都会重生成乱序索引。
+> **关键不变量**：`playbackQueue[currentQueueIndex]` 必须始终等于当前播放的歌曲。去重时先记录当前歌 id，过滤后重新定位索引 —— 朴素的 `.filter` 可能删掉更早的重复项，导致索引错位。v1.3.2 起每次变更都以 `PlaybackStateManager.saveSession(...)` 把**整个会话**原子写盘；SHUFFLE 模式下的任何变更都会重生成乱序索引。
 
 | 模式 | 值 | 行为 |
 |---|---|---|
@@ -97,15 +97,17 @@ standard -> standard
 
 ## 状态持久化
 
-`PlaybackStateManager` 使用 `ncrust_playback_state`：
+`PlaybackStateManager` 使用 `ncrust_playback_state`。v1.3.2 起，队列 / 索引 / 模式 / FM / 乱序序列收敛为一个 **`PlaybackSession` 原子块**（键 `session`，Gson 序列化）—— 进程被杀重启后要么全部恢复、要么全部不恢复，不会出现「队列恢复了但模式丢了 / FM 退出了 / 乱序序列与队列对不上」的发散状态：
 
 | 键 | 内容 |
 |---|---|
-| `song_id` / `song_name` / `song_artist` / `song_artwork` | 最后一首元数据 |
+| `session` | `PlaybackSession(queue, queueIndex, playMode, fmMode, shuffledIndices, shuffledPosition)` 一次原子写盘 |
+| `song_id` / `song_name` / `song_artist` / `song_artwork` | 最后一首元数据（仅队列为空时作回退，如剪贴板单曲） |
 | `is_playing` / `has_state` | 播放状态标记 |
-| `queue` / `queue_index` | Gson 序列化的队列与当前索引 |
 
-队列写入去抖 200 ms，Gson 序列化在 `Dispatchers.Default`、写盘在 `Dispatchers.IO`。
+- 会话写盘去抖 200 ms（连续的插播 / 加队尾 / 删除合并为一次 IO）；Gson 序列化在 `Dispatchers.Default`、写盘在 `Dispatchers.IO`。
+- 当前播放曲目由 `queue[queueIndex]` 派生（播放时二者恒等）。
+- 恢复时优先以**存活 Service 的真实当前 item** 对齐 ViewModel，会话与 ViewModel 双向对齐；恢复期间忽略会话写入，避免把上次的队列覆盖成空。
 
 ## 车机
 

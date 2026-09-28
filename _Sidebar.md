@@ -5,7 +5,11 @@
 - [快速开始](Getting-Started)
 - [功能总览](Features)
 
-**深入**
+**多平台**
+- [Windows 客户端](Windows)
+- [跨平台规格](Spec)
+
+**深入（Android）**
 - [架构](Architecture)
 - [播放系统](Playback)
 - [网络与认证](Network-and-Auth)

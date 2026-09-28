@@ -1,5 +1,7 @@
 # 架构
 
+> 本页描述 **Android** 端（`app/`）架构。仓库是 monorepo：`windows/` 见 [Windows 客户端](Windows)，跨平台协作规则与夹具见 [跨平台规格](Spec)；协议或业务行为变更**先改 `spec/`，再改各端实现**。
+
 ## 设计优先级
 
 1. **Kanesumi Design** — 直角切割、无曲线、无圆角、信息优先。

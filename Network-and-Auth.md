@@ -74,8 +74,8 @@ Cookie 失效时（`getUserProfile` 返回 `userId == 0`）会自动清除并回
 | `getPersonalFm` | `/eapi/v1/radio/get` | 私人 FM |
 | `getSimilarSongs` | `/eapi/v1/discovery/similarSong`（兜底 weapi `/api/discovery/simiSong`） | 相似歌曲 |
 | `getLoginQrKey` / `checkLoginQr` | weapi `/api/login/qrcode/*` | 扫码登录 |
-| `getLikedPlaylistId` / `getLikedTrackIds` | `/eapi/user/playlist`、`/eapi/v6/playlist/detail` | 我喜欢的音乐 |
-| `likeSong` | `/eapi/radio/like`（official） | 喜欢 / 取消 |
+| `getLikedPlaylistId` / `getLikedTrackIds` | `/eapi/user/playlist`、`/eapi/v6/playlist/detail` | 我喜欢的音乐（读取按 名称 → `specialType==5` → 任意特殊歌单 三级兜底精确定位；失败抛异常，不用空列表覆盖本地） |
+| `likeSong` | **weapi `/api/radio/like`**（`time=3` 试听秒数、`like` 布尔、`noCheckToken`；与官方网页 / 参考实现一致），被 `-460` 风控拦截时回退 eapi official `/eapi/radio/like`（同样 `time=3`） | 喜欢 / 取消（v1.3.2：`time` 曾误传 Unix 时间戳，触发服务端风控先收后回滚，导致「收藏隔天消失」） |
 | `getSubscribedAlbums` / `subAlbum` | `/eapi/album/sublist`、`/eapi/album/sub`、`/eapi/album/unsub` | 专辑订阅 |
 
 ## 主机清单

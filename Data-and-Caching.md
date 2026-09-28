@@ -25,9 +25,10 @@
 
 `library/LibraryManager.kt`，SharedPreferences 文件 `ncrust_library`，键 `saved_songs` / `saved_albums` / `liked_ids`，Gson 序列化。磁盘写入去抖 300 ms。
 
-- 收藏单曲对应网易「我喜欢的音乐」（`getLikedTrackIds` + `getSongsByIds`，每批 50 懒加载）。
+- 收藏单曲对应网易「我喜欢的音乐」（`getLikedTrackIds` + `getSongsByIds`，每批 50 懒加载）。目标歌单按 名称 → `specialType==5` → 任意特殊歌单 三级兜底精确命中；**读取失败抛异常**，不用空列表覆盖本地。
 - 收藏专辑来自 `getSubscribedAlbums`；订阅 / 取消走 `subAlbum`。
 - 本地乐观更新，随后异步写云端（`likeSong` / `subAlbum`）。
+- **待同步 overlay**：本地维护 `pendingLikes` / `pendingUnlikes` 并失败重试；云端读取失败时保留本地，一次网络抖动不会整库清空。
 - `refreshFromCloud(context)` 需登录 Cookie，分别刷新单曲与专辑。
 
 ## SearchHistoryManager（纯本地）
@@ -63,7 +64,7 @@ SharedPreferences 文件 `ncrust_lyrics_cache`，键 `entries`，Gson `songId ->
 | `ncrust_prefs` | `CookieManager` | `user_cookie` |
 | `ncrust_settings` | `ThemeManager`、`LanguageManager`、`PlayerViewModel`、`UserScreen`、`MainActivity` | 主题色索引 / 模式、语言、音质、无缝、歌词翻译、`battery_prompt_done` |
 | `ncrust_library` | `LibraryManager` | `saved_songs`、`saved_albums`、`liked_ids` |
-| `ncrust_playback_state` | `PlaybackStateManager` | 最后一首 + `queue` / `queue_index` |
+| `ncrust_playback_state` | `PlaybackStateManager` | `session`（PlaybackSession 原子块：队列 + 索引 + 模式 + FM + 乱序序列）+ 最后一首单曲元数据 |
 | `ncrust_lyrics_cache` | `LyricsCache` | `entries`（≤ 200） |
 | `search_history` | `SearchHistoryManager` | `songs`、`albums`、`artists`（各 ≤ 10，14 天） |
 
