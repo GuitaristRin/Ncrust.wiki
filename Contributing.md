@@ -24,7 +24,7 @@
 
 ## 版本号
 
-各平台版本线独立，tag 前缀区分：`android-vX.Y.Z` / `win-vX.Y.Z` / `wp-vX.Y.Z` / `linux-vX.Y.Z` / `macos-vX.Y.Z`（已发布的 Android 旧 tag `v1.3.1` 及更早保持不动，自 v1.3.2 起改用 `android-vX.Y.Z`）。各平台最新版以仓库根 [`docs/RELEASES.md`](https://github.com/GuitaristRin/Ncrust/blob/master/docs/RELEASES.md) 为准 —— GitHub 一个仓库只有一个 Latest 徽章，不区分平台。
+发布走**滚动多平台班次（release train）**：一个 Release（tag `CrateStack-YYYYMMDD<A..Z>`，如 `CrateStack-20260928A`）装载当日各平台最新版资产，GitHub 的 Latest 徽章即指向当前班次。资产命名 `ncrust-[平台]-[架构]-[版本]`（如 `ncrust-android-universal-1.3.2.apk`），班次内附 `manifest.json`（版本 × 资产清单，程序化检查以它为准）。历史版本按平台独立 tag 发布（`v1.3.1`、`win-v1.0.0` 等），旧链接保持有效。各平台最新版以仓库根 [`docs/RELEASES.md`](https://github.com/GuitaristRin/Ncrust/blob/master/docs/RELEASES.md) 为准。
 
 | 平台 | 版本号唯一来源 | 当前 |
 |---|---|---|
@@ -36,17 +36,20 @@
 1. 提升 `versionCode` + `versionName`；
 2. 提交 `build: 升级至 vX.Y.Z ...`；
 3. `./gradlew assembleRelease`；
-4. `gh release create android-vX.Y.Z --draft --latest=false <apk>`；
-5. 冒烟测试后手动发布，并更新 `docs/RELEASES.md`。
+4. 把 `ncrust-android-universal-X.Y.Z.apk` 上传到**当前班次**（当日已有 `CrateStack-*` Release 就传它；没有则 `gh release create CrateStack-YYYYMMDD<A> --latest=false` 开新班）；
+5. 冒烟测试后手动发布，并更新班次的 `manifest.json` 与 `docs/RELEASES.md`。
 
 ## 发布流程（Windows）
 
 1. 升 `Package.appxmanifest` 版本号 → 提交 `build(windows): 升级至 vX.Y.Z`；
 2. MSBuild Release|x64 打包 → 自签证书签名；
-3. `gh release create win-vX.Y.Z --draft --latest=false <msix> <appinstaller> <cer>`；
-4. 冒烟测试后手动发布，并更新 `docs/RELEASES.md`。
+3. 把 `ncrust-windows-x86_64-X.Y.Z.msix` / `.appinstaller` / `.cer` 上传到当前班次（开新班规则同上）；
+4. 冒烟测试后手动发布，并更新班次的 `manifest.json` 与 `docs/RELEASES.md`。
 
-创建 Release 一律 `--latest=false`，不让任意一端霸占 Latest 徽章。详细规则见 `windows/AGENTS.md` 的「版本与发布」。
+- 开新班**不要**传 `--latest=false`——Latest 徽章本就该指向最近一班（班次本身是多平台的，不存在一端霸占）；同日多班按 `A..Z` 依次编号。
+- **修复类改动允许不 bump 版本号、原地更换班次里的同名资产**（先例：2026-09-28 晚更换 Android 1.3.2 修复冷启动闪退），但必须在 Release 说明里注明更换时间与原因。
+- 详细规则见 `windows/AGENTS.md` 的「版本与发布」。
+
 
 ## 工具链
 
